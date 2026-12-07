@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private Image Studio</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div><h1>Private Image Studio</h1><p>Reference-guided image workspace</p></div><form action="{{ url_for('logout') }}" method="post"><button class="secondary">Sign out</button></form></header>
+<main>
+{% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+<section class="panel"><h2>Create image</h2><p class="muted">Photo 1 supplies the intended face reference; Photo 2 supplies pose and composition. The configured model determines how well these references are followed.</p>
+<form action="{{ url_for('generate') }}" method="post" enctype="multipart/form-data">
+<div class="upload-grid">
+<label>Photo 1 — face reference<input type="file" name="face_reference" accept="image/png,image/jpeg,image/webp" required><small>PNG, JPG or WEBP; max 12 MB total request.</small></label>
+<label>Photo 2 — body / pose reference<input type="file" name="body_reference" accept="image/png,image/jpeg,image/webp" required><small>Use images you own or are authorised to use.</small></label>
+</div>
+<label>Prompt<textarea name="prompt" rows="5" maxlength="4000" placeholder="Describe the image you want…" required></textarea></label>
+<label>Negative prompt <span class="muted">(optional)</span><textarea name="negative_prompt" rows="2" maxlength="2000" placeholder="Unwanted artifacts, distortions, etc."></textarea></label>
+<label class="consent"><input type="checkbox" name="consent" value="yes" required> I have permission to use these images and will not create sexual imagery of a real person without their explicit consent.</label>
+<button type="submit">Generate image</button>
+</form>
+<div class="status"><strong>Engine status:</strong> {{ engine }}. The default is disabled until a model is configured.</div>
+</section>
+<section><h2>Your gallery</h2>{% if images %}<div class="gallery">{% for item in images %}<article class="tile"><a href="{{ url_for('image', image_id=item['id']) }}"><img loading="lazy" src="{{ url_for('image', image_id=item['id']) }}" alt="Generated image"></a><p>{{ item['prompt'] }}</p><small>{{ item['created_at'] }}</small><form method="post" action="{{ url_for('delete_image', image_id=item['id']) }}" onsubmit="return confirm('Delete this image permanently?')"><button class="danger">Delete</button></form></article>{% endfor %}</div>{% else %}<p class="muted">No generated images yet.</p>{% endif %}</section>
+</main><footer>Private single-user starter. Set a strong password and secret key before deployment.</footer></body></html>
